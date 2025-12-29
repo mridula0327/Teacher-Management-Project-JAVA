@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Teacher CRUD</title>
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background:
+                linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)),
+                url("https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=1920&q=80");
+            background-size: cover;
+            background-position: center;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            width: 450px;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.25);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #1f2937;
+        }
+
+        h2 i {
+            color: #4f46e5;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        button {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .add-btn {
+            background: #4f46e5;
+            color: white;
+            width: 100%;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .add-btn:hover {
+            background: #4338ca;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            background: #f9fafb;
+            padding: 10px;
+            border-radius: 7px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        li:hover {
+            background: #eef2ff;
+        }
+
+        .update-btn {
+            background: #16a34a;
+            color: white;
+            margin-right: 5px;
+        }
+
+        .delete-btn {
+            background: #dc2626;
+            color: white;
+        }
+
+        .actions button i {
+            margin-right: 4px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2><i class="fa-solid fa-chalkboard-teacher"></i> Teacher Management</h2>
+
+    <input type="hidden" id="teacherId">
+
+    <input type="text" id="name" placeholder=" Teacher Name">
+    <input type="text" id="subject" placeholder="📘 Subject">
+
+    <button class="add-btn" onclick="saveTeacher()">
+        <i class="fa-solid fa-plus"></i> Save Teacher
+    </button>
+
+    <ul id="list"></ul>
+</div>
+
+<script>
+    const api = "http://localhost:8080/students"; // backend SAME
+
+    const nameInput = document.getElementById("name");
+    const subjectInput = document.getElementById("subject");
+    const idInput = document.getElementById("teacherId");
+    const list = document.getElementById("list");
+
+    function loadTeachers() {
+        fetch(api)
+            .then(res => res.json())
+            .then(data => {
+                list.innerHTML = "";
+                data.forEach(t => {
+                    list.innerHTML += `
+                        <li>
+                            <span>
+                                <i class="fa-solid fa-user"></i>
+                                <b>${t.name}</b> - ${t.course}
+                            </span>
+                            <div class="actions">
+                                <button class="update-btn"
+                                  onclick="editTeacher(${t.id}, '${t.name}', '${t.course}')">
+                                    <i class="fa-solid fa-pen"></i> Edit
+                                </button>
+                                <button class="delete-btn"
+                                  onclick="deleteTeacher(${t.id})">
+                                    <i class="fa-solid fa-trash"></i> Delete
+                                </button>
+                            </div>
+                        </li>`;
+                });
+            });
+    }
+
+    function saveTeacher() {
+        const teacher = {
+            name: nameInput.value,
+            course: subjectInput.value   // subject mapped to course
+        };
+
+        if (!teacher.name || !teacher.course) {
+            alert("Please fill all fields");
+            return;
+        }
+
+        if (idInput.value) {
+            fetch(`${api}/${idInput.value}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(teacher)
+            }).then(resetForm);
+        } else {
+            fetch(api, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(teacher)
+            }).then(resetForm);
+        }
+    }
+
+    function editTeacher(id, name, subject) {
+        idInput.value = id;
+        nameInput.value = name;
+        subjectInput.value = subject;
+    }
+
+    function deleteTeacher(id) {
+        fetch(`${api}/${id}`, { method: "DELETE" })
+            .then(loadTeachers);
+    }
+
+    function resetForm() {
+        nameInput.value = "";
+        subjectInput.value = "";
+        idInput.value = "";
+        loadTeachers();
+    }
+
+    loadTeachers();
+</script>
+
+</body>
+</html>
